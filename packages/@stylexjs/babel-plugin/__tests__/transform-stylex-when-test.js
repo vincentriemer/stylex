@@ -134,6 +134,64 @@ describe('@stylexjs/babel-plugin', () => {
       `);
     });
 
+    test('when selectors with attribute selectors', () => {
+      const { code, metadata } = transform(`
+        import { when, create } from '@stylexjs/stylex';
+        
+        const styles = create({
+          container: {
+            backgroundColor: {
+              default: 'blue',
+              [when.ancestor('[data-panel-state="open"]')]: 'red',
+              [when.descendant('[data-panel-state="open"]')]: 'green',
+            },
+          },
+        });
+
+        console.log(styles.container);
+      `);
+
+      expect(code).toMatchInlineSnapshot(`
+        "import { when, create } from '@stylexjs/stylex';
+        const styles = {
+          container: {
+            kWkggS: "x1t391ir x11omtej x1doj7mj",
+            $$css: true
+          }
+        };
+        console.log(styles.container);"
+      `);
+
+      expect(metadata.stylex).toMatchInlineSnapshot(`
+        [
+          [
+            "x1t391ir",
+            {
+              "ltr": ".x1t391ir{background-color:blue}",
+              "rtl": null,
+            },
+            3000,
+          ],
+          [
+            "x11omtej",
+            {
+              "ltr": ".x11omtej.x11omtej:where(.x-default-marker[data-panel-state="open"] *){background-color:red}",
+              "rtl": null,
+            },
+            3040,
+          ],
+          [
+            "x1doj7mj",
+            {
+              "ltr": ".x1doj7mj.x1doj7mj:where(:has(.x-default-marker[data-panel-state="open"])){background-color:green}",
+              "rtl": null,
+            },
+            3040,
+          ],
+        ]
+      `);
+    });
+
     test('namespace imports', () => {
       const { code, metadata } = transform(`
         import * as stylex from '@stylexjs/stylex';
